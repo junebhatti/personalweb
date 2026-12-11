@@ -1,0 +1,82 @@
+---
+// The daily games, linked from the bottom of the Morning Brief. Email can't
+// open several tabs, so the brief links here: one button opens all five.
+// Browsers block all but the first new tab until popups are allowed for this
+// site, so the page says so, and each game is also a plain link.
+import Base from '../../layouts/Base.astro';
+
+const games = [
+  { name: 'Krillion', href: 'https://krillion.io/', what: 'Rare-answer trivia: the less obvious, the more points.' },
+  { name: 'Globle', href: 'https://globle-game.com/', what: 'Find the mystery country on a globe, hotter and colder.' },
+  { name: 'Travle', href: 'https://travle.earth/', what: 'Get from one country to another through the fewest borders.' },
+  { name: 'Worldle', href: 'https://worldle.teuteuf.fr/', what: 'Name the country from its outline.' },
+  { name: 'Minute Cryptic', href: 'https://www.minutecryptic.com/', what: 'One cryptic crossword clue a day.' },
+];
+---
+
+<Base title="Daily games — Junaid Bhatti" noindex>
+  <div class="page">
+    <div class="back-row">
+      <a href="/brief" class="back-link">&larr; today&rsquo;s brief</a>
+    </div>
+    <div class="list-content">
+      <p class="brief-about">The five daily games, in one tap.</p>
+      <div class="games-actions">
+        <button type="button" class="games-open" data-open-all>Open all five</button>
+        <p class="games-hint" data-hint hidden>
+          Only one opened? Allow pop-ups for this site (the icon at the right of the address bar), then tap again.
+        </p>
+      </div>
+      <ul class="later-list">
+        {games.map((g) => (
+          <li>
+            <a href={g.href} target="_blank" rel="noopener" class="later-name" data-game>{g.name}</a>
+            <span class="later-reason">{g.what}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <script is:inline>
+    const links = [...document.querySelectorAll('[data-game]')];
+    document.querySelector('[data-open-all]').addEventListener('click', () => {
+      let blocked = 0;
+      // Open in reverse so the first game ends up as the active tab.
+      for (const a of links.slice().reverse()) {
+        // No 'noopener' feature here: with it, window.open always returns
+        // null, so a blocked tab couldn't be told apart. Cut the link instead.
+        const w = window.open(a.href, '_blank');
+        if (w) w.opener = null;
+        else blocked++;
+      }
+      if (blocked)document.querySelector('[data-hint]').hidden = false;
+    });
+  </script>
+</Base>
+
+<style>
+  .games-actions {
+    margin: 4px 0 28px;
+  }
+  .games-open {
+    font: inherit;
+    font-size: 16px;
+    padding: 10px 18px;
+    border: 1px solid #111315;
+    border-radius: 2px;
+    background: #111315;
+    color: #fff;
+    cursor: pointer;
+  }
+  .games-open:hover {
+    background: #2a5cda;
+    border-color: #2a5cda;
+  }
+  .games-hint {
+    margin: 10px 0 0;
+    font-size: 14px;
+    color: #555;
+    max-width: 520px;
+  }
+</style>
