@@ -7,4 +7,4 @@ source: obsidian
 
 observer-dependent phenomenon is truly beautiful. the physical world exists, but sometimes you need to be the vantage point for some reflection to exist. you become the final piece to radiance in the world.
 
-i like to pay attention to those observations and remem
+i like to pay attention to those observations and remember that i am a source of beauty in my eyes
