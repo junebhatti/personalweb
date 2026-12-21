@@ -62,17 +62,25 @@ a:hover {
 
 /* --- Home --- */
 
+/* Text on the left, your photo on the right; equal margins on both sides,
+   the photo running from the top of your name to the last link. */
 .home {
-  height: 100vh;
-  overflow: hidden;
-  padding: clamp(60px, 12vh, 120px) 28px;
+  min-height: 100vh;
+  padding: clamp(60px, 12vh, 120px) clamp(28px, 11.5vw, 200px);
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
+.home-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 48px;
+}
+
 .home-name {
-  font-size: clamp(24px, 3vw, 38px);
+  font-size: clamp(24px, 2.6vw, 34px);
   font-weight: 400;
   letter-spacing: -0.025em;
   line-height: 1.1;
@@ -85,13 +93,37 @@ a:hover {
 }
 
 .home .index-stack {
-  margin-top: clamp(44px, 8vh, 80px);
+  margin-top: clamp(44px, 8vh, 72px);
 }
 
 .home .index-link {
-  font-size: clamp(24px, 3vw, 38px);
+  font-size: clamp(22px, 2.35vw, 30px);
   letter-spacing: -0.025em;
   line-height: 1.35;
+}
+
+.home-photo {
+  display: block;
+  flex: 0 0 auto;
+  width: clamp(200px, 23vw, 340px);
+  height: auto;
+  object-fit: cover;
+  object-position: 50% 30%;
+  background: #1a1a1a;
+}
+
+/* Phone: photo first, smaller, then name and links. */
+@media (max-width: 700px) {
+  .home-inner {
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .home-photo {
+    order: -1;
+    width: 44%;
+    aspect-ratio: 3 / 4;
+  }
 }
 
 /* --- Entry indexes (Writing, Videos, Projects) --- */
