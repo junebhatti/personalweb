@@ -19,7 +19,15 @@ import Base from '../layouts/Base.astro';
         </div>
       </div>
 
-      <img class="home-photo" src="/junaid.jpg" width="600" height="800" alt="Junaid Bhatti" />
+      <img
+        class="home-photo"
+        src="/junaid.jpg"
+        srcset="/junaid.jpg 600w, /junaid-1200.jpg 1200w"
+        sizes="(max-width: 700px) 44vw, 340px"
+        width="600"
+        height="800"
+        alt="Junaid Bhatti"
+      />
     </div>
   </div>
 </Base>
