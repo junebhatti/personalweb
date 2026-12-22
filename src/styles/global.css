@@ -63,7 +63,7 @@ a:hover {
 /* --- Home --- */
 
 /* Text on the left, your photo on the right; equal margins on both sides,
-   the photo running from the top of your name to the last link. */
+   the photo centred against the text and slightly shorter than it. */
 .home {
   min-height: 100vh;
   padding: clamp(60px, 12vh, 120px) clamp(28px, 11.5vw, 200px);
@@ -105,7 +105,9 @@ a:hover {
 .home-photo {
   display: block;
   flex: 0 0 auto;
-  width: clamp(200px, 23vw, 340px);
+  width: clamp(180px, 20.7vw, 306px);
+  /* Insets the stretched height, so the photo sits centred beside the text. */
+  margin-block: 20px;
   height: auto;
   object-fit: cover;
   object-position: 50% 30%;
@@ -121,7 +123,8 @@ a:hover {
 
   .home-photo {
     order: -1;
-    width: 44%;
+    width: 39.6%;
+    margin-block: 0;
     aspect-ratio: 3 / 4;
   }
 }
