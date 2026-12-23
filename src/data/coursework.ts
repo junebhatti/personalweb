@@ -244,8 +244,8 @@ export const courses: Course[] = [
       interesting: 0.9,
       teaching: 0.8,
       enjoyment: 0.7,
-      applicability: 0.5,
-      surprise: 0.5,
+      applicability: 0.7,
+      surprise: 0.75,
     },
   },
   {
