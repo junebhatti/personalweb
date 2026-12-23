@@ -25,7 +25,7 @@ const hasImage = (img?: string) => Boolean(img && existsSync(publicDir + img));
           <div class="interest-line">
             <span class="interest-word">{interest.word}</span>
             {hasImage(interest.img) && (
-              <img class="interest-thumb" src={interest.img} alt="" loading="lazy" />
+              <img class="interest-thumb" src={interest.img} alt="" />
             )}
           </div>
         ))}

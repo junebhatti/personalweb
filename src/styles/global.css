@@ -441,44 +441,42 @@ a:hover {
   flex-wrap: wrap;
 }
 
+/* Title and maker on one line, the opinion right under it. Entries are set
+   apart by space alone, so rows of different lengths still read evenly. */
 .fav-list {
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
-/* Title on the left, opinion on the right, so a run of entries reads as a
-   column of titles rather than 35 identical dash-joined sentences. */
 .fav-entry {
-  display: grid;
-  grid-template-columns: 240px 1fr;
-  gap: 24px;
-  padding: 9px 0;
-  border-top: 1px solid #eee;
+  max-width: 600px;
   font-size: 17px;
   line-height: 1.5;
 }
 
-.fav-entry:first-child {
-  border-top-color: #ddd;
-}
-
 .fav-entry dt {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
 }
 
 .fav-entry dd {
-  margin: 0;
-  color: #555;
+  margin: 2px 0 0;
+  font-size: 15px;
+  color: #666;
 }
 
+/* Ink rather than link blue: these don't go anywhere. */
 .fav-title {
-  color: #45539b;
+  color: #111;
 }
 
 .fav-by {
   font-size: 14px;
-  color: #999;
+  color: #767676;
 }
 
 /* A section can hold sub-groups — Movies and Shows, or a restaurant city. */
@@ -704,59 +702,43 @@ a:hover {
   max-width: 900px;
 }
 
-/* An index in the style of a portfolio archive: big serif header, then one
-   serif line per interest with a small photo stamped after the word and a
-   little grey annotation at its shoulder. The serif is deliberate and local
-   to this page — an archive-page moment inside an otherwise Helvetica site. */
+/* One line per interest with a small photo stamped after the word. The photos
+   stay grey until hovered, so the words lead and the page keeps quiet. */
 .interests-title {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(26px, 3.4vw, 38px);
+  font-size: 15px;
   font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-  color: #111;
-  margin: 0 0 36px;
-  max-width: 700px;
+  color: #888;
+  margin: 0 0 32px;
 }
 
 .interest-line {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
+  gap: 10px;
+  width: fit-content;
+  margin-bottom: 8px;
 }
 
 .interest-word {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(23px, 2.9vw, 33px);
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  font-size: 20px;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
   color: #111;
 }
 
-/* Every stamp the same size, like the reference index. */
 .interest-thumb {
-  width: 44px;
-  height: 44px;
+  width: 28px;
+  height: 28px;
   object-fit: cover;
   display: block;
   flex-shrink: 0;
   background: #f6f6f4;
+  filter: grayscale(1);
+  transition: filter 200ms;
 }
 
-
-
-@media (max-width: 600px) {
-  .interest-line {
-    gap: 10px;
-    margin-bottom: 8px;
-  }
-
-  .interest-thumb {
-    width: 36px;
-    height: 36px;
-  }
+.interest-line:hover .interest-thumb {
+  filter: none;
 }
 
 /* --- Detail pages (Post, Note) --- */
@@ -889,12 +871,6 @@ a:hover {
   .scoring-item {
     grid-template-columns: 104px 1fr 24px;
     gap: 10px;
-  }
-
-  .fav-entry {
-    grid-template-columns: 1fr;
-    gap: 2px;
-    padding: 10px 0;
   }
 }
 
