@@ -597,7 +597,7 @@ a:hover {
   color: #666;
 }
 
-.scoring-weight {
+.scoring-max {
   text-align: right;
   color: #999;
   font-variant-numeric: tabular-nums;
@@ -759,7 +759,7 @@ a:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.rubric-weight {
+.rubric-max {
   text-align: right;
   color: #aaa;
   font-variant-numeric: tabular-nums;

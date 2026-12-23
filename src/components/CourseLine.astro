@@ -6,8 +6,6 @@ interface Props {
 }
 
 const { course } = Astro.props;
-const weightLabel = (weight: number) =>
-  weight === 1 ? '1' : weight === 0.5 ? '½' : String(weight);
 ---
 
 <details class="course">
@@ -27,14 +25,14 @@ const weightLabel = (weight: number) =>
           <span style={`width: ${course.scores[d.key] * 100}%`}></span>
         </dd>
         <dd class="rubric-value">{course.scores[d.key].toFixed(2)}</dd>
-        <dd class="rubric-weight">×{weightLabel(d.weight)}</dd>
+        <dd class="rubric-max">/1</dd>
       </div>
     ))}
     <div class="rubric-row rubric-total">
       <dt>Score</dt>
       <dd class="rubric-bar" aria-hidden="true"></dd>
       <dd class="rubric-value">{formatTotal(total(course.scores))}</dd>
-      <dd class="rubric-weight">/5</dd>
+      <dd class="rubric-max">/5</dd>
     </div>
   </dl>
 </details>

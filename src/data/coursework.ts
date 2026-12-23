@@ -6,49 +6,41 @@
  * That rules out things like difficulty or rigor, which a course can have a lot
  * of without being any better for it.
  *
- * Applicability and surprise count half; the rest count full.
+ * Each is scored out of 1 and they all count the same.
  */
 export const DIMENSIONS = [
   {
     key: 'interesting',
     label: 'Interesting',
     definition: 'How intellectually stimulating it was',
-    weight: 1,
   },
   {
     key: 'teaching',
     label: 'Teaching',
     definition: 'The professor, and the style of teaching',
-    weight: 1,
   },
   {
     key: 'enjoyment',
     label: 'Enjoyment',
     definition: 'The week-to-week experience of being in it',
-    weight: 1,
   },
   {
     key: 'applicability',
     label: 'Applicability',
     definition: 'Whether it works outside the class',
-    weight: 0.5,
   },
   {
     key: 'surprise',
     label: 'Surprise',
     definition: 'Whether it changed how I think',
-    weight: 0.5,
   },
 ] as const;
 
 export type DimensionKey = (typeof DIMENSIONS)[number]['key'];
 export type Scores = Record<DimensionKey, number>;
 
-/**
- * Scores run 0–5. Straight 1s come out at exactly 5 whatever the weights add up
- * to, so the scale holds still if a dimension is ever added or dropped.
- */
-export const SCORE_MAX = 5;
+/** One point per dimension, so a course is scored out of 5. */
+export const SCORE_MAX = DIMENSIONS.length;
 
 export interface Course {
   name: string;
@@ -292,13 +284,12 @@ export const courses: Course[] = [
  */
 export const currentCourses: string[] = ['Intermediate Urdu'];
 
-/** Weighted average of every dimension, on a 0–5 scale. */
+/** Every dimension added up. */
 export function total(scores: Scores): number {
-  const weighted = DIMENSIONS.reduce((sum, d) => sum + (scores[d.key] ?? 0) * d.weight, 0);
-  const maxWeight = DIMENSIONS.reduce((sum, d) => sum + d.weight, 0);
-  return maxWeight ? (weighted / maxWeight) * SCORE_MAX : 0;
+  return DIMENSIONS.reduce((sum, d) => sum + scores[d.key], 0);
 }
 
 export function formatTotal(value: number): string {
-  return value.toFixed(1);
+  // Sums like 3.85 land a hair under in floating point and would round down.
+  return (value + 1e-9).toFixed(1);
 }

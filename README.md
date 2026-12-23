@@ -220,11 +220,9 @@ Courses live in `src/data/coursework.ts` — one object each, holding the name,
 the comment, whether it counts as important or loved, and a 0–1 score on every
 dimension. Adding a course is appending to that list; nothing else to touch.
 
-The dimensions and their weights are in `DIMENSIONS` at the top of the same
-file. Applicability and surprise count half; the rest count full. The number in
-front of a course is the weighted average on a 0–5 scale — straight 1s land on
-exactly 5 whatever the weights sum to, so adding or dropping a dimension does
-not shift what a 4.1 means.
+The dimensions are in `DIMENSIONS` at the top of the same file. Each is scored
+out of 1 and they all count the same, so the number beside a course is the five
+added up, out of 5.
 
 Every dimension points the same way: a higher number is a better course. That
 rules out difficulty and rigor, which a class can have plenty of without being
