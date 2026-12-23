@@ -12,6 +12,8 @@ interface Project {
   linkLabel?: string;
   /** YYYY-MM-DD when it shipped. Leave out for things still in progress. */
   date?: string;
+  /** Optional — a screenshot, with its real pixel size. See `projects` for how it affects layout. */
+  image?: { src: string; width: number; height: number };
 }
 
 /** Splits a title around its linkText, failing the build if it isn't in the title. */
@@ -31,28 +33,11 @@ function formatDate(date: string): string {
   return `${month}/${day}/${year.slice(2)}`;
 }
 
-/** In-progress work first (shown as "current"), then finished work newest first. */
+/**
+ * Best first. The first project runs full width; others with a screenshot sit
+ * two across, and ones without sit three across as text.
+ */
 const projects: Project[] = [
-  {
-    title: 'Growth & Strategy at Novig',
-    description:
-      'Interning on the growth team at Novig during the fall semester; vibe coding, learning, building.',
-    href: 'https://novig.com',
-    linkText: 'Novig',
-  },
-  {
-    title: 'This website',
-    description: 'A portfolio for writing and interests.',
-    href: 'https://junaidrbhatti.com',
-    linkText: 'This website',
-  },
-  {
-    title: 'Personal Newsletter',
-    description:
-      "I got sick of subscribing, getting spammed, and parsing 5-10 newsletters, so I built my own that builds my taste over time and directs me to some people/ideas I'm interested in currently.",
-    href: '/brief',
-    linkLabel: 'Read today’s here',
-  },
   {
     title: 'NYC Turnover',
     date: '2026-10-19',
@@ -60,6 +45,29 @@ const projects: Project[] = [
       'I love food. I also got curious about NYC restaurants, cafés, and bars as an asset class – which spots last, which flip constantly, and what the rent has to do with it. So I built an interactive atlas where you can trace each storefront’s lifecycle.',
     href: 'https://half-life-nyc.vercel.app',
     linkText: 'NYC Turnover',
+    image: { src: '/projects/nyc-turnover.jpg', width: 1800, height: 1016 },
+  },
+  {
+    title: 'Personal Newsletter',
+    description:
+      "I got sick of subscribing, getting spammed, and parsing 5-10 newsletters, so I built my own that builds my taste over time and directs me to some people/ideas I'm interested in currently.",
+    href: '/brief',
+    linkLabel: 'Read today’s here',
+    image: { src: '/projects/newsletter.jpg', width: 1000, height: 625 },
+  },
+  {
+    title: 'This website',
+    description: 'A portfolio for writing and interests.',
+    href: 'https://junaidrbhatti.com',
+    linkText: 'This website',
+    image: { src: '/projects/website.jpg', width: 1000, height: 625 },
+  },
+  {
+    title: 'Growth & Strategy at Novig',
+    description:
+      'Interning on the growth team at Novig during the fall semester; vibe coding, learning, building.',
+    href: 'https://novig.com',
+    linkText: 'Novig',
   },
   {
     title: 'Personal Dashboard',
@@ -86,8 +94,15 @@ const projects: Project[] = [
       <div class="section-label">Things I've built</div>
 
       <div class="project-list">
-        {projects.map((project) => (
-          <div class="project">
+        {projects.map((project, i) => (
+          <div class:list={['project', i === 0 ? 'project-lead' : project.image && 'project-half']}>
+            {project.image && (
+              // The title or link row below says the same thing, so screen readers
+              // and the keyboard skip this copy of the link.
+              <a class="project-shot" href={project.href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                <img {...project.image} alt="" />
+              </a>
+            )}
             <div class="project-head">
               <span class="project-title">
                 {project.linkText ? (
