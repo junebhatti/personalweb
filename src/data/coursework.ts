@@ -242,18 +242,55 @@ export const courses: Course[] = [
       surprise: 0.2,
     },
   },
+  {
+    name: 'Real Analysis',
+    comment:
+      "hardest class I've ever taken, rebuilding calculus from first principles, had to be so creative to write proofs",
+    important: true,
+    loved: false,
+    scores: {
+      interesting: 0.9,
+      teaching: 0.8,
+      enjoyment: 0.7,
+      applicability: 0.5,
+      surprise: 0.5,
+    },
+  },
+  {
+    name: 'Intro to CS',
+    comment:
+      "basic CS course, nothing special, practically obsolete with AI usage",
+    important: false,
+    loved: false,
+    scores: {
+      interesting: 0.4,
+      teaching: 0.6,
+      enjoyment: 0.4,
+      applicability: 0.2,
+      surprise: 0.2,
+    },
+  },
+  {
+    name: 'Minds and Machines',
+    comment:
+      "some cool readings, relevant material with current tech going on",
+    important: false,
+    loved: false,
+    scores: {
+      interesting: 0.6,
+      teaching: 0.7,
+      enjoyment: 0.5,
+      applicability: 0.3,
+      surprise: 0.2,
+    },
+  },
 ];
 
 /**
  * Classes in progress this semester. They sit outside the scored list — a
  * course gets its scores and its comment once it is over.
  */
-export const currentCourses: string[] = [
-  'Real Analysis',
-  'Intro to CS',
-  'Intermediate Urdu',
-  'Minds and Machines',
-];
+export const currentCourses: string[] = ['Intermediate Urdu'];
 
 /** Weighted average of every dimension, on a 0–5 scale. */
 export function total(scores: Scores): number {
