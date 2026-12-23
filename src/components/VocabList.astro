@@ -1,20 +1,27 @@
 ---
-// The vocab editor (/vocab/edit), read live from Supabase. Asks for the
-// passphrase once per device, then adds, edits and deletes through the
-// passphrase-checked functions in supabase/vocab.sql and vocab-edit.sql.
-// The public page is VocabWall.
+// The vocab list, read live from Supabase. Tapping a word opens it.
+//
+// Public (/vocab): read-only. Editable (/vocab/edit): asks for the passphrase
+// once per device, then adds, edits and deletes through the passphrase-checked
+// functions in supabase/vocab.sql and supabase/vocab-edit.sql.
+interface Props {
+  editable?: boolean;
+}
+const { editable = false } = Astro.props;
 ---
 
-<div class="vocab" data-vocab>
-  <form class="vocab-form" data-unlock hidden>
-    <input class="vocab-input" name="passphrase" type="password" placeholder="passphrase" autocomplete="current-password" required />
-    <button type="submit" class="vocab-btn">Unlock</button>
-  </form>
+<div class="vocab" data-vocab data-editable={editable ? 'true' : 'false'}>
+  {editable && (
+    <form class="vocab-form" data-unlock hidden>
+      <input class="vocab-input" name="passphrase" type="password" placeholder="passphrase" autocomplete="current-password" required />
+      <button type="submit" class="vocab-btn">Unlock</button>
+    </form>
+  )}
 
   <div data-list-view>
     <div class="vocab-head">
       <span class="section-label vocab-label">Vocab <span class="vocab-count" data-count></span></span>
-      <button type="button" class="vocab-quiet" data-new hidden>+ Add word</button>
+      {editable && <button type="button" class="vocab-quiet" data-new hidden>+ Add word</button>}
     </div>
     <p class="vocab-blurb">Ongoing list of words I’ve come across since high school.</p>
     <input class="vocab-search" data-search type="search" placeholder="Search" aria-label="Search words" autocapitalize="off" autocomplete="off" />
@@ -24,15 +31,22 @@
 
   <div class="vocab-word" data-word-view hidden>
     <button type="button" class="vocab-quiet vocab-backlink" data-close>&larr; all words</button>
-    <form class="vocab-form" data-edit>
-      <input class="vocab-input vocab-input-term" name="term" placeholder="word" autocapitalize="off" autocomplete="off" required maxlength="80" />
-      <textarea class="vocab-input" name="meaning" placeholder="meaning" rows="4" maxlength="500"></textarea>
-      <div class="vocab-actions">
-        <button type="submit" class="vocab-btn">Save</button>
-        <button type="button" class="vocab-quiet vocab-danger" data-delete>Delete</button>
-      </div>
-      <div class="vocab-status" data-edit-status role="status" aria-live="polite"></div>
-    </form>
+    {editable ? (
+      <form class="vocab-form" data-edit>
+        <input class="vocab-input vocab-input-term" name="term" placeholder="word" autocapitalize="off" autocomplete="off" required maxlength="80" />
+        <textarea class="vocab-input" name="meaning" placeholder="meaning" rows="4" maxlength="500"></textarea>
+        <div class="vocab-actions">
+          <button type="submit" class="vocab-btn">Save</button>
+          <button type="button" class="vocab-quiet vocab-danger" data-delete>Delete</button>
+        </div>
+        <div class="vocab-status" data-edit-status role="status" aria-live="polite"></div>
+      </form>
+    ) : (
+      <>
+        <h1 class="vocab-word-term" data-term></h1>
+        <p class="vocab-word-meaning" data-meaning></p>
+      </>
+    )}
   </div>
 </div>
 
@@ -70,6 +84,7 @@
 
   const root = document.querySelector<HTMLElement>('[data-vocab]');
   if (root) {
+    const editable = root.dataset.editable === 'true';
     const $ = <T extends Element>(s: string) => root.querySelector<T>(s);
     const listView = $<HTMLElement>('[data-list-view]')!;
     const wordView = $<HTMLElement>('[data-word-view]')!;
@@ -134,14 +149,20 @@
     function route() {
       const hash = location.hash.slice(1);
       const word = words.find((w) => String(w.id) === hash);
-      const isNew = hash === 'new';
+      const isNew = editable && hash === 'new';
       document.body.classList.toggle('vocab-word-open', Boolean(word || isNew));
       if (!word && !isNew) {
         wordView.hidden = true;
         listView.hidden = false;
         return;
       }
-      openEditor(word ?? null);
+      if (editable) openEditor(word ?? null);
+      else {
+        $<HTMLElement>('[data-term]')!.textContent = word!.term;
+        const meaning = $<HTMLElement>('[data-meaning]')!;
+        meaning.textContent = word!.meaning || 'No meaning yet.';
+        meaning.classList.toggle('vocab-empty', !word!.meaning);
+      }
       listView.hidden = true;
       wordView.hidden = false;
       window.scrollTo(0, 0);
@@ -166,7 +187,7 @@
     }
     $('[data-close]')!.addEventListener('click', close);
 
-    // --- Editing ---
+    // --- Editing (only on /vocab/edit) ---
     let current: Word | null = null;
     function openEditor(word: Word | null) {
       current = word;
@@ -184,89 +205,91 @@
       setTimeout(() => location.reload(), 1200);
     }
 
-    const unlock = $<HTMLFormElement>('[data-unlock]')!;
-    const newBtn = $<HTMLElement>('[data-new]')!;
-    const form = $<HTMLFormElement>('[data-edit]')!;
-    const editStatus = $<HTMLElement>('[data-edit-status]')!;
+    if (editable) {
+      const unlock = $<HTMLFormElement>('[data-unlock]')!;
+      const newBtn = $<HTMLElement>('[data-new]')!;
+      const form = $<HTMLFormElement>('[data-edit]')!;
+      const editStatus = $<HTMLElement>('[data-edit-status]')!;
 
-    function showUnlocked(on: boolean) {
-      unlock.hidden = on;
-      root!.classList.toggle('is-locked', !on);
-      newBtn.hidden = !on;
+      function showUnlocked(on: boolean) {
+        unlock.hidden = on;
+        root!.classList.toggle('is-locked', !on);
+        newBtn.hidden = !on;
+      }
+      showUnlocked(Boolean(readPass()));
+
+      unlock.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const input = unlock.elements.namedItem('passphrase') as HTMLInputElement;
+        try {
+          if ((await rpc('vocab_passphrase_ok', { passphrase: input.value.trim() })) !== true) {
+            status.textContent = 'Wrong passphrase.';
+            return;
+          }
+          writePass(input.value.trim());
+          unlock.reset();
+          showUnlocked(true);
+          status.textContent = '';
+        } catch (e) {
+          console.error('Passphrase check failed', e);
+          status.textContent = 'Couldn’t check that. Try again in a minute.';
+        }
+      });
+
+      newBtn.addEventListener('click', () => {
+        openedFromList = true;
+        location.hash = 'new';
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const term = (form.elements.namedItem('term') as HTMLInputElement).value.trim();
+        const meaning = (form.elements.namedItem('meaning') as HTMLTextAreaElement).value.trim();
+        if (!term) return;
+        editStatus.textContent = 'Saving…';
+        try {
+          const passphrase = readPass();
+          const result = current
+            ? await rpc('update_vocab', { word_id: current.id, term, meaning, passphrase })
+            : await rpc('add_vocab', { term, meaning, passphrase });
+          if (result === 'duplicate') {
+            editStatus.textContent = `“${term}” is already on the list.`;
+            return;
+          }
+          if (result === 'missing') {
+            editStatus.textContent = 'That word was deleted somewhere else.';
+            return;
+          }
+          if (current) Object.assign(current, { term, meaning });
+          else {
+            // add_vocab doesn't return the new id; reload to pick it up.
+            await load();
+          }
+          words.sort(byTerm);
+          render();
+          close();
+        } catch (e) {
+          if (e instanceof Error && e.message === 'bad passphrase') return lockedOut(editStatus);
+          console.error('Saving word failed', e);
+          editStatus.textContent = 'Couldn’t save. Your text is still here, try again.';
+        }
+      });
+
+      $('[data-delete]')!.addEventListener('click', async () => {
+        if (!current || !confirm(`Delete “${current.term}”?`)) return;
+        editStatus.textContent = 'Deleting…';
+        try {
+          await rpc('delete_vocab', { word_id: current.id, passphrase: readPass() });
+          words = words.filter((w) => w !== current);
+          render();
+          close();
+        } catch (e) {
+          if (e instanceof Error && e.message === 'bad passphrase') return lockedOut(editStatus);
+          console.error('Deleting word failed', e);
+          editStatus.textContent = 'Couldn’t delete. Try again.';
+        }
+      });
     }
-    showUnlocked(Boolean(readPass()));
-
-    unlock.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const input = unlock.elements.namedItem('passphrase') as HTMLInputElement;
-      try {
-        if ((await rpc('vocab_passphrase_ok', { passphrase: input.value.trim() })) !== true) {
-          status.textContent = 'Wrong passphrase.';
-          return;
-        }
-        writePass(input.value.trim());
-        unlock.reset();
-        showUnlocked(true);
-        status.textContent = '';
-      } catch (e) {
-        console.error('Passphrase check failed', e);
-        status.textContent = 'Couldn’t check that. Try again in a minute.';
-      }
-    });
-
-    newBtn.addEventListener('click', () => {
-      openedFromList = true;
-      location.hash = 'new';
-    });
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const term = (form.elements.namedItem('term') as HTMLInputElement).value.trim();
-      const meaning = (form.elements.namedItem('meaning') as HTMLTextAreaElement).value.trim();
-      if (!term) return;
-      editStatus.textContent = 'Saving…';
-      try {
-        const passphrase = readPass();
-        const result = current
-          ? await rpc('update_vocab', { word_id: current.id, term, meaning, passphrase })
-          : await rpc('add_vocab', { term, meaning, passphrase });
-        if (result === 'duplicate') {
-          editStatus.textContent = `“${term}” is already on the list.`;
-          return;
-        }
-        if (result === 'missing') {
-          editStatus.textContent = 'That word was deleted somewhere else.';
-          return;
-        }
-        if (current) Object.assign(current, { term, meaning });
-        else {
-          // add_vocab doesn't return the new id; reload to pick it up.
-          await load();
-        }
-        words.sort(byTerm);
-        render();
-        close();
-      } catch (e) {
-        if (e instanceof Error && e.message === 'bad passphrase') return lockedOut(editStatus);
-        console.error('Saving word failed', e);
-        editStatus.textContent = 'Couldn’t save. Your text is still here, try again.';
-      }
-    });
-
-    $('[data-delete]')!.addEventListener('click', async () => {
-      if (!current || !confirm(`Delete “${current.term}”?`)) return;
-      editStatus.textContent = 'Deleting…';
-      try {
-        await rpc('delete_vocab', { word_id: current.id, passphrase: readPass() });
-        words = words.filter((w) => w !== current);
-        render();
-        close();
-      } catch (e) {
-        if (e instanceof Error && e.message === 'bad passphrase') return lockedOut(editStatus);
-        console.error('Deleting word failed', e);
-        editStatus.textContent = 'Couldn’t delete. Try again.';
-      }
-    });
 
     load();
   }
@@ -356,6 +379,22 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  .vocab-word-term {
+    margin: 28px 0 12px;
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+  .vocab-word-meaning {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.55;
+    color: #555;
+  }
+  .vocab-empty {
+    color: #aaa;
   }
   .vocab-quiet {
     font: inherit;

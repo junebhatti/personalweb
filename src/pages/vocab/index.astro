@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import VocabWall from '../../components/VocabWall.astro';
+import VocabList from '../../components/VocabList.astro';
 
 // The public word list: read-only for everyone. Words are added and edited
 // from /vocab/edit (unlisted) or the Vocab tab in the Draft app.
@@ -12,7 +12,7 @@ import VocabWall from '../../components/VocabWall.astro';
       <a href="/other" class="back-link">&larr; back</a>
     </div>
     <div class="content">
-      <VocabWall />
+      <VocabList />
     </div>
   </div>
 </Base>
