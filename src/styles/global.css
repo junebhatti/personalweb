@@ -605,9 +605,48 @@ a:hover {
   color: #ddd;
 }
 
+.course-heading {
+  font-weight: 400;
+  margin: 0;
+}
+
+.course-intro {
+  margin: 8px 0 0;
+  max-width: 520px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #666;
+}
+
+/* Scores in a narrow column of their own; name, then the comment under it. */
+[data-view] .list-items {
+  gap: 20px;
+}
+
+.course-line {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  column-gap: 16px;
+  align-items: baseline;
+  max-width: 640px;
+}
+
+.course-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .course-score {
-  color: #888;
+  font-size: 15px;
+  color: #767676;
   font-variant-numeric: tabular-nums;
+}
+
+.course-comment {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #666;
 }
 
 /* Each course opens to show how it was graded. The blue name carries the
@@ -625,8 +664,9 @@ a:hover {
   color: #1a1aff;
 }
 
+/* Indented to sit under the course name, past the score column. */
 .rubric {
-  margin: 12px 0 18px;
+  margin: 12px 0 18px 44px;
   max-width: 460px;
   font-size: 14px;
 }

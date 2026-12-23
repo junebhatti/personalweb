@@ -30,7 +30,13 @@ const byScore = [...courses].sort((a, b) => total(b.scores) - total(a.scores));
     </div>
 
     <div class="list-content">
-      <div class="section-label">Coursework</div>
+      <div>
+        <h1 class="section-label course-heading">Coursework</h1>
+        <p class="course-intro">
+          The courses I've taken at NYU, scored out of 5, with a quick thought on each. Click one to
+          see where its number comes from.
+        </p>
+      </div>
 
       <details class="scoring">
         <summary>how it's scored</summary>
@@ -82,9 +88,7 @@ const byScore = [...courses].sort((a, b) => total(b.scores) - total(a.scores));
       <div data-view="current" hidden>
         <div class="list-items">
           {currentCourses.map((name) => (
-            <div class="course-line">
-              <span class="item-name">{name}</span>
-            </div>
+            <div>{name}</div>
           ))}
         </div>
       </div>

@@ -12,8 +12,11 @@ const weightLabel = (weight: number) =>
 
 <details class="course">
   <summary class="course-line">
-    <span class="course-score">({formatTotal(total(course.scores))})</span>{' '}
-    <span class="item-name">{course.name}</span> — {course.comment}
+    <span class="course-score">{formatTotal(total(course.scores))}</span>
+    <span class="course-text">
+      <span class="item-name">{course.name}</span>
+      <span class="course-comment">{course.comment}</span>
+    </span>
   </summary>
 
   <dl class="rubric">
