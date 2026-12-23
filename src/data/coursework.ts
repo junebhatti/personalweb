@@ -80,9 +80,9 @@ export const courses: Course[] = [
     loved: true,
     scores: {
       interesting: 0.8,
-      teaching: 0.65,
-      enjoyment: 0.75,
-      applicability: 0.85,
+      teaching: 0.6,
+      enjoyment: 0.7,
+      applicability: 0.75,
       surprise: 0.8,
     },
   },
