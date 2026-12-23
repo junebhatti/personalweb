@@ -3,85 +3,58 @@ import Base from '../layouts/Base.astro';
 
 interface Project {
   title: string;
+  /** One line, short enough to sit beside the title. */
   description: string;
-  /** Optional — shown as a "Link ↗" under the description. */
   href?: string;
-  /** Optional — link this part of the title (or all of it) instead of adding a link row. */
-  linkText?: string;
-  /** Optional — text for the link row in place of "Link ↗". */
-  linkLabel?: string;
-  /** YYYY-MM-DD when it shipped. Leave out for things still in progress. */
+  /** Month it shipped, shown at the end of the row. */
   date?: string;
-  /** Optional — a screenshot, with its real pixel size. See `projects` for how it affects layout. */
-  image?: { src: string; width: number; height: number };
 }
 
-/** Splits a title around its linkText, failing the build if it isn't in the title. */
-function splitTitle(project: Project): [string, string] {
-  const i = project.title.indexOf(project.linkText!);
-  if (i === -1) {
-    throw new Error(`linkText "${project.linkText}" not found in title "${project.title}"`);
-  }
-  return [project.title.slice(0, i), project.title.slice(i + project.linkText!.length)];
-}
-
-/** "2026-10-19" → "10/19/26", failing the build on anything else. */
-function formatDate(date: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
-  if (!match) throw new Error(`Project date "${date}" isn't YYYY-MM-DD`);
-  const [, year, month, day] = match;
-  return `${month}/${day}/${year.slice(2)}`;
-}
-
-/**
- * Best first. The first project runs full width; others with a screenshot sit
- * two across, and ones without sit three across as text.
- */
-const projects: Project[] = [
+/** Each group is a band with its projects under it. */
+const groups: { label: string; projects: Project[] }[] = [
   {
-    title: 'NYC Turnover',
-    date: '2026-10-19',
-    description:
-      'I love food. I also got curious about NYC restaurants, cafés, and bars as an asset class – which spots last, which flip constantly, and what the rent has to do with it. So I built an interactive atlas where you can trace each storefront’s lifecycle.',
-    href: 'https://half-life-nyc.vercel.app',
-    linkText: 'NYC Turnover',
-    image: { src: '/projects/nyc-turnover.jpg', width: 1800, height: 1016 },
+    label: 'current',
+    projects: [
+      {
+        title: 'Growth & Strategy at Novig',
+        description: 'vibe coding, learning, building',
+        href: 'https://novig.com',
+      },
+      {
+        title: 'Personal Newsletter',
+        description: 'got sick of 5-10 newsletters spamming me, so I built my own',
+        href: '/brief',
+      },
+      {
+        title: 'This website',
+        description: 'my writing, notes, and interests',
+      },
+    ],
   },
   {
-    title: 'Personal Newsletter',
-    description:
-      "I got sick of subscribing, getting spammed, and parsing 5-10 newsletters, so I built my own that builds my taste over time and directs me to some people/ideas I'm interested in currently.",
-    href: '/brief',
-    linkLabel: 'Read today’s here',
-    image: { src: '/projects/newsletter.jpg', width: 1000, height: 625 },
-  },
-  {
-    title: 'This website',
-    description: 'A portfolio for writing and interests.',
-    href: 'https://junaidrbhatti.com',
-    linkText: 'This website',
-    image: { src: '/projects/website.jpg', width: 1000, height: 625 },
-  },
-  {
-    title: 'Growth & Strategy at Novig',
-    description:
-      'Interning on the growth team at Novig during the fall semester; vibe coding, learning, building.',
-    href: 'https://novig.com',
-    linkText: 'Novig',
-  },
-  {
-    title: 'Personal Dashboard',
-    date: '2026-07-15',
-    description:
-      'Built a website and mobile app that encompasses all my personal data — tasks, calendars, health data, food tracking, project managing, notes, flashcards, etc.',
-  },
-  {
-    title: 'PodNotes',
-    date: '2026-04-21',
-    description:
-      'A personal app that pulls the currently playing Spotify podcast and acts as a centralized location for taking notes on podcasts.',
+    label: '2026',
+    projects: [
+      {
+        title: 'NYC Turnover',
+        description: 'I love food, and got curious which spots last and which keep flipping',
+        href: 'https://half-life-nyc.vercel.app',
+        date: 'Oct',
+      },
+      {
+        title: 'Personal Dashboard',
+        description: 'tasks, calendar, health, food, notes, flashcards, all in one place',
+        date: 'Jul',
+      },
+      {
+        title: 'PodNotes',
+        description: 'one place to take notes on whatever podcast I’m listening to',
+        date: 'Apr',
+      },
+    ],
   },
 ];
+
+const isExternal = (href: string) => href.startsWith('http');
 ---
 
 <Base title="Projects — Junaid Bhatti">
@@ -93,39 +66,27 @@ const projects: Project[] = [
     <div class="content">
       <div class="section-label">Things I've built</div>
 
-      <div class="project-list">
-        {projects.map((project, i) => (
-          <div class:list={['project', i === 0 ? 'project-lead' : project.image && 'project-half']}>
-            {project.image && (
-              // The title or link row below says the same thing, so screen readers
-              // and the keyboard skip this copy of the link.
-              <a class="project-shot" href={project.href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-                <img {...project.image} alt="" />
-              </a>
-            )}
-            <div class="project-head">
-              <span class="project-title">
-                {project.linkText ? (
-                  <>
-                    {splitTitle(project)[0]}
-                    <a href={project.href} target="_blank" rel="noopener">{project.linkText}</a>
-                    {splitTitle(project)[1]}
-                  </>
-                ) : (
-                  project.title
-                )}
-              </span>
-              <span class="project-date">{project.date ? formatDate(project.date) : 'current'}</span>
+      {groups.map((group) => (
+        <section>
+          <h2 class="project-band">{group.label}</h2>
+          {group.projects.map((project) => (
+            <div class="project">
+              {project.href ? (
+                <a
+                  class="project-title"
+                  href={project.href}
+                  target={isExternal(project.href) ? '_blank' : undefined}
+                  rel={isExternal(project.href) ? 'noopener' : undefined}
+                >{project.title}{isExternal(project.href) && ' ↗'}</a>
+              ) : (
+                <span class="project-title">{project.title}</span>
+              )}
+              <span class="project-desc">{project.description}</span>
+              {project.date && <span class="project-date">{project.date}</span>}
             </div>
-            <div class="project-desc">{project.description}</div>
-            {project.href && !project.linkText && (
-              <div class="project-links">
-                <a href={project.href} target="_blank" rel="noopener">{project.linkLabel ?? 'Link ↗'}</a>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+          ))}
+        </section>
+      ))}
     </div>
   </div>
 </Base>

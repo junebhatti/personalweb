@@ -187,110 +187,64 @@ a:hover {
   color: #111;
 }
 
-/* --- Projects: the lead full width, screenshots two across, text three across --- */
+/* --- Projects: a shaded band per group, then one line per project --- */
 
-.project-list {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 56px 32px;
+.project-band {
+  margin: 0;
+  padding: 7px 14px;
+  background: #f1f1ef;
+  font-size: 15px;
+  font-weight: 400;
+  color: #666;
 }
 
 .project {
-  grid-column: span 2;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.project-half {
-  grid-column: span 3;
-}
-
-.project-lead {
-  grid-column: 1 / -1;
-}
-
-.project-shot {
-  display: block;
-  margin-bottom: 8px;
-  border: 1px solid #ddd;
-  overflow: hidden;
-}
-
-.project-shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  transition: transform 500ms ease;
-}
-
-.project-shot:hover img {
-  transform: scale(1.015);
-}
-
-.project-lead .project-title {
-  font-size: 26px;
-  letter-spacing: -0.02em;
-}
-
-.project-lead .project-desc {
-  max-width: 640px;
-}
-
-@media (max-width: 700px) {
-  .project-list {
-    gap: 44px;
-  }
-
-  .project,
-  .project-half {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .project-shot img {
-    transition: none;
-  }
-}
-
-.project-head {
-  display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 10px;
+  gap: 12px;
+  padding: 13px 14px 13px 36px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+/* The next band closes the group, so its last row needs no rule. */
+.project:last-child {
+  border-bottom: 0;
 }
 
 .project-title {
+  flex-shrink: 0;
   font-size: 17px;
   letter-spacing: -0.01em;
-  color: #111;
-}
-
-.project-title a {
   text-decoration: none;
 }
 
-.project-date {
-  font-size: 14px;
-  color: #767676;
-  font-variant-numeric: tabular-nums;
+span.project-title {
+  color: #111;
 }
 
 .project-desc {
   font-size: 15px;
-  line-height: 1.5;
-  color: #666;
+  line-height: 1.45;
+  color: #767676;
 }
 
-.project-links {
+.project-date {
+  margin-left: auto;
   font-size: 14px;
-  margin-top: 4px;
+  color: #767676;
 }
 
-.project-links a {
-  text-decoration: none;
-  border-bottom: 1px solid currentColor;
+@media (max-width: 700px) {
+  .project {
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    padding-left: 14px;
+  }
+
+  .project-desc {
+    order: 1;
+    width: 100%;
+  }
 }
 
 /* Video entries lead with a thumbnail; the date/title below match Writing. */
