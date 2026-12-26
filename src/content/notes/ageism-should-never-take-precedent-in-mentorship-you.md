@@ -7,4 +7,4 @@ source: obsidian
 
 Ageism has no place in mentorship. Older people often know more – because they've seen more, but someone younger sees things differently. In a changing world, all perspectives are important to consider.
 
-The smallest egos cast their rods the deepest.
+The smallest egos cast the
