@@ -5,6 +5,6 @@ time: 5:07 PM
 source: obsidian
 ---
 
-Ageism has no place in mentorship. Older people often know more – because they've seen more, but someone younger as you can from someone older. In a changing world, all perspectives are important to consider.
+Ageism has no place in mentorship. Older people often know more – because they've seen more, but someone younger sees things differently. In a changing world, all perspectives are important to consider.
 
 The smallest egos are the smartest.
