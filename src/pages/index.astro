@@ -1,5 +1,55 @@
 ---
+import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Tiles from '../components/Tiles.astro';
+import '../styles/home.css';
+import { formatDate } from '../lib/dates';
+import { projectGroups, isExternal } from '../data/projects';
+import { otherLinks } from '../data/other';
+
+// Counts come from the same sources as the pages they link to, so they stay current.
+const writingCount = (await getCollection('writing')).length;
+const notes = await getCollection('notes');
+
+// Same order as /notes: newest day, then the latest time written that day.
+const rank = (n: (typeof notes)[number]) => n.data.order ?? n.data.date.valueOf();
+const latest = notes.sort(
+  (a, b) =>
+    b.data.date.valueOf() - a.data.date.valueOf() ||
+    rank(b) - rank(a) ||
+    a.id.localeCompare(b.id)
+)[0];
+const Latest = latest ? (await render(latest)).Content : null;
+
+const projectRows = projectGroups.flatMap((group) =>
+  group.projects.map((project) => ({
+    ...project,
+    // A year band puts the month with its year ("Oct 2026"); other bands
+    // ("current", "videos") are their own label.
+    meta: project.date && /^\d{4}$/.test(group.label) ? `${project.date} ${group.label}` : group.label,
+  }))
+);
+
+// Photos per link: his interests thumbnails and his own project images.
+const i = (name: string) => `/interests/${name}.jpg`;
+// Tiles on one line never share a photo at the same moment: either their
+// frames don't overlap, or they step together on the same hold, offset by one.
+const tiles = {
+  writing: [
+    { frames: [i('writing'), i('journaling')], hold: 1100 },
+    { frames: [i('reading'), i('chess')], hold: 1300 },
+  ],
+  notes: [{ frames: [i('philosophy'), i('math')], hold: 900 }],
+  projects: [
+    { frames: ['/home/turnover.jpg', '/home/brief.jpg', '/home/video.jpg'], hold: 880 },
+    { frames: ['/home/video.jpg', '/home/turnover.jpg', '/home/brief.jpg'], hold: 880 },
+  ],
+  other: [
+    { frames: [i('food'), i('liverpool'), i('surfing'), i('golf'), i('guitar')], hold: 700 },
+    { frames: [i('weightlifting'), i('music')], hold: 960 },
+  ],
+  connect: [{ frames: [i('la-ny'), i('steelers')], hold: 1180 }],
+};
 ---
 
 <Base title="Junaid Bhatti">
@@ -9,24 +59,121 @@ import Base from '../layouts/Base.astro';
         <div class="home-name">Junaid Bhatti</div>
         <div class="home-location">Los Angeles / New York</div>
 
-        <div class="index-stack">
-          <a href="/writing" class="index-link">writing</a>
-          <a href="/notes" class="index-link">notes</a>
-          <a href="/projects" class="index-link">projects</a>
-          <a href="/other" class="index-link">other</a>
-          <a href="/connect" class="index-link">share ideas + connect</a>
-        </div>
+        <nav class="index-stack" aria-label="Site">
+          <a href="/writing" class="index-link">
+            <span class="home-word">writing</span><sup class="home-count">{writingCount}</sup><Tiles tiles={tiles.writing} />
+          </a>
+          <a href="/notes" class="index-link">
+            <span class="home-word">notes</span><sup class="home-count">{notes.length}</sup><Tiles tiles={tiles.notes} />
+          </a>
+
+          {/* Opens in place. A native <details>, so it works by keyboard and
+              without JavaScript; the full page stays one link away. */}
+          <details class="home-projects" id="projects">
+            <summary class="index-link">
+              <span class="home-word">projects</span><sup class="home-count">{projectRows.length}</sup><Tiles tiles={tiles.projects} />
+            </summary>
+            <div class="home-panel">
+              <div class="home-panel-label">Things I've built</div>
+              <ul class="home-rows">
+                {projectRows.map((p) => (
+                  <li class="home-row">
+                    {p.img
+                      ? <img class="home-thumb" src={p.img} width="80" height="80" alt="" loading="lazy" decoding="async" />
+                      : <span class="home-thumb" aria-hidden="true"></span>}
+                    {p.href ? (
+                      <a
+                        class="home-row-title"
+                        href={p.href}
+                        target={isExternal(p.href) ? '_blank' : undefined}
+                        rel={isExternal(p.href) ? 'noopener' : undefined}
+                      >{p.title}{isExternal(p.href) && ' ↗'}</a>
+                    ) : (
+                      <span class="home-row-title">{p.title}</span>
+                    )}
+                    <span class="home-row-meta">{p.meta}</span>
+                    <span class="home-row-desc">{p.description}</span>
+                  </li>
+                ))}
+              </ul>
+              <a class="home-panel-all" href="/projects">all projects &rarr;</a>
+            </div>
+          </details>
+
+          <a href="/other" class="index-link">
+            <span class="home-word">other</span><sup class="home-count">{otherLinks.length}</sup><Tiles tiles={tiles.other} />
+          </a>
+          <a href="/connect" class="index-link">
+            <span class="home-word">share ideas + connect</span><Tiles tiles={tiles.connect} />
+          </a>
+        </nav>
+
+        {latest && Latest && (
+          <div class="home-latest">
+            <div class="home-latest-meta">
+              latest note <span class="home-latest-time">· {formatDate(latest.data.date)}{latest.data.time && ` · ${latest.data.time}`}</span>
+            </div>
+            <div class="home-latest-body"><Latest /></div>
+            <a class="home-latest-more" href={`/notes/${latest.id}`}>more &rarr;</a>
+          </div>
+        )}
       </div>
 
-      <img
-        class="home-photo"
-        src="/junaid.jpg"
-        srcset="/junaid.jpg 600w, /junaid-1200.jpg 1200w"
-        sizes="(max-width: 700px) 40vw, 306px"
-        width="600"
-        height="800"
-        alt="Junaid Bhatti"
-      />
+      <figure class="home-side">
+        <img
+          class="home-photo"
+          src="/junaid.jpg"
+          srcset="/junaid.jpg 600w, /junaid-1200.jpg 1200w"
+          sizes="(max-width: 700px) 40vw, 306px"
+          width="600"
+          height="800"
+          alt="Junaid Bhatti"
+        />
+        <figcaption class="home-caption">math at NYU · growth at Novig</figcaption>
+      </figure>
     </div>
   </div>
 </Base>
+
+<script>
+  import { startFlash } from '../scripts/flash';
+
+  startFlash();
+
+  // #projects opens the list; opening or closing it keeps the address in step.
+  const projects = document.getElementById('projects') as HTMLDetailsElement | null;
+  if (projects) {
+    if (location.hash === '#projects') projects.open = true;
+    projects.addEventListener('toggle', () => {
+      const url = location.pathname + location.search + (projects.open ? '#projects' : '');
+      history.replaceState(null, '', url);
+    });
+    // Escape inside the open list closes it and returns focus to "projects".
+    projects.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !projects.open) return;
+      projects.open = false;
+      const summary = projects.querySelector('summary');
+      if (summary) summary.focus();
+    });
+    // The home column is centred vertically, so opening the list would pull
+    // "projects" up from under the pointer. Pin the column where it is
+    // before the first toggle; a resize lets it centre again.
+    const home = document.querySelector('.home') as HTMLElement | null;
+    const summary = projects.querySelector('summary');
+    if (home && summary) {
+      summary.addEventListener('click', () => {
+        if (home.style.paddingTop) return;
+        const inner = home.firstElementChild as HTMLElement;
+        home.style.paddingTop = inner.getBoundingClientRect().top - home.getBoundingClientRect().top + 'px';
+        home.style.justifyContent = 'flex-start';
+      });
+      window.addEventListener('resize', () => {
+        home.style.paddingTop = '';
+        home.style.justifyContent = '';
+      });
+    }
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#projects') projects.open = true;
+    });
+  }
+</script>

@@ -1,0 +1,27 @@
+---
+/**
+ * Small square photos that sit on a home link's baseline. Each tile hard-cuts
+ * through its frames (no fade) every `hold` ms; scripts/flash.ts runs the
+ * clock. The first frame is the still that shows without JavaScript, with
+ * reduced motion, off-screen and in hidden tabs.
+ */
+interface Props {
+  tiles: { frames: string[]; hold: number }[];
+}
+
+const { tiles } = Astro.props;
+---
+
+<span class="tiles" aria-hidden="true">
+  {tiles.map((tile) => (
+    <img
+      src={tile.frames[0]}
+      data-frames={tile.frames.join(' ')}
+      data-hold={tile.hold}
+      width="80"
+      height="80"
+      alt=""
+      decoding="async"
+    />
+  ))}
+</span>
