@@ -1,7 +1,7 @@
 /* --- Home ---
    Text on the left, the portrait on the right, equal margins on both sides.
-   Each link carries a quiet count and small photos on its baseline that
-   hard-cut (scripts/flash.ts). "projects" opens in place. */
+   Each link carries small photos on its baseline that hard-cut
+   (scripts/flash.ts). The "+" beside "projects" opens its list in place. */
 
 .home {
   min-height: 100vh;
@@ -53,7 +53,7 @@
 }
 
 .home .index-link:hover,
-.home-projects[open] > summary {
+.home-head:has(.home-toggle[aria-expanded='true']) > .index-link {
   color: #45539b;
 }
 
@@ -72,17 +72,6 @@
 
 .home-word {
   white-space: nowrap;
-}
-
-.home-count {
-  position: relative;
-  top: -1.15em;
-  vertical-align: baseline;
-  margin-left: 4px;
-  font-size: 13px;
-  font-weight: 400;
-  color: #999;
-  font-variant-numeric: tabular-nums;
 }
 
 /* Photos sit on the baseline, about as tall as the type, each a little tilted. */
@@ -117,14 +106,52 @@
   align-self: stretch;
 }
 
-.home-projects > summary {
-  display: inline-block;
-  list-style: none;
-  cursor: pointer;
+.home-head {
+  font-size: clamp(28px, 2.65vw, 36px);
+  line-height: 1.42;
+  white-space: nowrap;
 }
 
-.home-projects > summary::-webkit-details-marker {
+/* A quiet "+" in the corner of the word; it turns to "×" while open. The
+   padding gives it a hit area of about 28px without moving the type. */
+.home-toggle {
+  position: relative;
+  top: -0.55em;
+  margin: 0 -6px 0 0;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  font: 300 20px/20px -apple-system, system-ui, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: #999;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  vertical-align: baseline;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.home-toggle:hover,
+.home-toggle[aria-expanded='true'] {
+  color: #45539b;
+}
+
+.home-toggle[aria-expanded='true'] {
+  transform: rotate(45deg);
+}
+
+.home-toggle:focus-visible {
+  outline: 1px solid #45539b;
+  outline-offset: -2px;
+  color: #45539b;
+}
+
+.home-toggle[hidden] {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-toggle {
+    transition: none;
+  }
 }
 
 .home-panel {

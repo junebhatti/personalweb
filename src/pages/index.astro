@@ -5,10 +5,7 @@ import Tiles from '../components/Tiles.astro';
 import '../styles/home.css';
 import { formatDate } from '../lib/dates';
 import { projectGroups, isExternal } from '../data/projects';
-import { otherLinks } from '../data/other';
 
-// Counts come from the same sources as the pages they link to, so they stay current.
-const writingCount = (await getCollection('writing')).length;
 const notes = await getCollection('notes');
 
 // Same order as /notes: newest day, then the latest time written that day.
@@ -61,19 +58,27 @@ const tiles = {
 
         <nav class="index-stack" aria-label="Site">
           <a href="/writing" class="index-link">
-            <span class="home-word">writing</span><sup class="home-count">{writingCount}</sup><Tiles tiles={tiles.writing} />
+            <span class="home-word">writing</span><Tiles tiles={tiles.writing} />
           </a>
           <a href="/notes" class="index-link">
-            <span class="home-word">notes</span><sup class="home-count">{notes.length}</sup><Tiles tiles={tiles.notes} />
+            <span class="home-word">notes</span><Tiles tiles={tiles.notes} />
           </a>
 
-          {/* Opens in place. A native <details>, so it works by keyboard and
-              without JavaScript; the full page stays one link away. */}
-          <details class="home-projects" id="projects">
-            <summary class="index-link">
-              <span class="home-word">projects</span><sup class="home-count">{projectRows.length}</sup><Tiles tiles={tiles.projects} />
-            </summary>
-            <div class="home-panel">
+          {/* "projects" goes to /projects like the other links. The "+" beside
+              it opens the list in place; it stays hidden until the script
+              runs, so without JavaScript there is only the link. */}
+          <div class="home-projects" id="projects">
+            <div class="home-head">
+              <a href="/projects" class="index-link"><span class="home-word">projects</span></a><button
+                type="button"
+                class="home-toggle"
+                aria-expanded="false"
+                aria-controls="projects-panel"
+                aria-label="Preview projects here"
+                hidden
+              >+</button><Tiles tiles={tiles.projects} />
+            </div>
+            <div class="home-panel" id="projects-panel" hidden>
               <div class="home-panel-label">Things I've built</div>
               <ul class="home-rows">
                 {projectRows.map((p) => (
@@ -98,10 +103,10 @@ const tiles = {
               </ul>
               <a class="home-panel-all" href="/projects">all projects &rarr;</a>
             </div>
-          </details>
+          </div>
 
           <a href="/other" class="index-link">
-            <span class="home-word">other</span><sup class="home-count">{otherLinks.length}</sup><Tiles tiles={tiles.other} />
+            <span class="home-word">other</span><Tiles tiles={tiles.other} />
           </a>
           <a href="/connect" class="index-link">
             <span class="home-word">share ideas + connect</span><Tiles tiles={tiles.connect} />
@@ -140,40 +145,51 @@ const tiles = {
 
   startFlash();
 
-  // #projects opens the list; opening or closing it keeps the address in step.
-  const projects = document.getElementById('projects') as HTMLDetailsElement | null;
-  if (projects) {
-    if (location.hash === '#projects') projects.open = true;
-    projects.addEventListener('toggle', () => {
-      const url = location.pathname + location.search + (projects.open ? '#projects' : '');
+  // The "+" beside "projects" opens the list in place; #projects in the
+  // address opens it too, and opening or closing keeps the address in step.
+  const projects = document.getElementById('projects');
+  const toggle = projects?.querySelector<HTMLButtonElement>('.home-toggle');
+  const panel = document.getElementById('projects-panel');
+  if (projects && toggle && panel) {
+    toggle.hidden = false;
+    const home = document.querySelector<HTMLElement>('.home');
+
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+      const url = location.pathname + location.search + (open ? '#projects' : '');
       history.replaceState(null, '', url);
-    });
-    // Escape inside the open list closes it and returns focus to "projects".
-    projects.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || !projects.open) return;
-      projects.open = false;
-      const summary = projects.querySelector('summary');
-      if (summary) summary.focus();
-    });
-    // The home column is centred vertically, so opening the list would pull
-    // "projects" up from under the pointer. Pin the column where it is
-    // before the first toggle; a resize lets it centre again.
-    const home = document.querySelector('.home') as HTMLElement | null;
-    const summary = projects.querySelector('summary');
-    if (home && summary) {
-      summary.addEventListener('click', () => {
-        if (home.style.paddingTop) return;
+    };
+
+    toggle.addEventListener('click', () => {
+      // The home column is centred vertically, so opening the list would pull
+      // "projects" up from under the pointer. Pin the column where it is
+      // before the first toggle; a resize lets it centre again.
+      if (home && !home.style.paddingTop) {
         const inner = home.firstElementChild as HTMLElement;
         home.style.paddingTop = inner.getBoundingClientRect().top - home.getBoundingClientRect().top + 'px';
         home.style.justifyContent = 'flex-start';
-      });
+      }
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    // Escape inside the open list closes it and returns focus to the "+".
+    projects.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || panel.hidden) return;
+      setOpen(false);
+      toggle.focus();
+    });
+
+    if (home) {
       window.addEventListener('resize', () => {
         home.style.paddingTop = '';
         home.style.justifyContent = '';
       });
     }
+
+    if (location.hash === '#projects') setOpen(true);
     window.addEventListener('hashchange', () => {
-      if (location.hash === '#projects') projects.open = true;
+      if (location.hash === '#projects') setOpen(true);
     });
   }
 </script>
