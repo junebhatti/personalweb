@@ -11,6 +11,8 @@ export interface Project {
   date?: string;
   /** Small square picture for the home page's open projects list (public/home/). */
   img?: string;
+  /** Also listed under "recent projects" on the home page. */
+  recent?: boolean;
 }
 
 /** Each group is a band with its projects under it. */
@@ -38,6 +40,14 @@ export const projectGroups: { label: string; projects: Project[] }[] = [
   {
     label: '2026',
     projects: [
+      {
+        title: 'Resolutions 2027',
+        description: 'where our heads are at for 2027, in people’s own words',
+        href: 'https://resolutions2027.vercel.app',
+        date: 'Dec',
+        img: '/home/resolutions.webp',
+        recent: true,
+      },
       {
         title: 'NYC Turnover',
         description: 'I love food, and got curious which spots last and which keep flipping',

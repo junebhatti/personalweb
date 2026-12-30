@@ -267,6 +267,40 @@ span.home-row-title {
   font-size: 15px;
 }
 
+/* --- Recent projects, under the latest note --- */
+
+.home-recent {
+  max-width: 34em;
+  margin-top: 24px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.home-recent-head {
+  color: #888;
+  text-decoration: none;
+}
+
+.home-recent-head:hover {
+  color: #45539b;
+}
+
+.home-recent-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-recent-title {
+  text-decoration: none;
+}
+
+.home-recent-desc {
+  display: block;
+  text-wrap: pretty;
+  color: #767676;
+}
+
 /* --- Portrait --- */
 
 .home-side {

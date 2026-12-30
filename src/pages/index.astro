@@ -31,6 +31,9 @@ const projectRows = projectGroups.flatMap((group) =>
 const i = (name: string) => `/interests/${name}.jpg`;
 // Tiles on one line never share a photo at the same moment: either their
 // frames don't overlap, or they step together on the same hold, offset by one.
+// Projects flagged recent, listed under the latest note.
+const recentProjects = projectRows.filter((p) => p.recent);
+
 const tiles = {
   writing: [
     { frames: [i('writing'), i('journaling')], hold: 1100 },
@@ -120,6 +123,29 @@ const tiles = {
             </div>
             <div class="home-latest-body"><Latest /></div>
             <a class="home-latest-more" href={`/notes/${latest.id}`}>more &rarr;</a>
+          </div>
+        )}
+
+        {recentProjects.length > 0 && (
+          <div class="home-recent">
+            <a class="home-recent-head" href="/projects">recent projects</a>
+            <ul class="home-recent-list">
+              {recentProjects.map((p) => (
+                <li class="home-recent-item">
+                  {p.href ? (
+                    <a
+                      class="home-recent-title"
+                      href={p.href}
+                      target={isExternal(p.href) ? '_blank' : undefined}
+                      rel={isExternal(p.href) ? 'noopener' : undefined}
+                    >{p.title}{isExternal(p.href) && ' ↗'}</a>
+                  ) : (
+                    <span class="home-recent-title">{p.title}</span>
+                  )}
+                  <span class="home-recent-desc">{p.description}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>
