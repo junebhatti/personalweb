@@ -5,4 +5,4 @@ time: 10:50 AM
 source: obsidian
 ---
 
-The poet does not come into society with the tit a poet. They do not take their “place” seriously. Instead it is an autotelic, infinite, ruleless, untrainable way of action.
+The poet does not come into society with the title of a poet. They do not take their “place” seriously. Instead to be a  is an autotelic, infinite, ruleless, untrainable way of action.
