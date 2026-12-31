@@ -5,4 +5,4 @@ time: 12:26 AM
 source: obsidian
 ---
 
-Life as a series of VC investments. Increase exposure, but at the end of the day, you only expect a few of your investments to pay off exponentially. Most won’t, and that’s OK. As long as you shoot wide and broad, experience and keep skin in the game, you’ll get results.
+Life as a series of VC investments. Increase exposure and focus  but at the end of the day, you only expect a few of your investments to pay off exponentially. Most won’t, and that’s OK. As long as you shoot wide and broad, experience and keep skin in the game, you’ll get results.
