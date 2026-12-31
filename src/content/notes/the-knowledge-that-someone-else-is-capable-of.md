@@ -1,7 +1,7 @@
 ---
 date: 2026-12-27
 order: 1798404652470
-time: 2:50 PM
+time: 12:50 PM
 source: obsidian
 ---
 
